@@ -3,7 +3,7 @@ class AprogWrapper {
 
   const AprogWrapper(this._value);
 
-  /// ---------- GET ----------
+  /// ---------- Читання за ключем ----------
 
   AprogWrapper key(dynamic key, [dynamic def]) {
     if (_value == null) return AprogWrapper(def);
@@ -28,14 +28,15 @@ class AprogWrapper {
     return this.key(key, def)._value;
   }
 
-  /// ---------- PATH ----------
+  /// ---------- Читання за шляхом ----------
 
   AprogWrapper _path(String path, [dynamic def]) {
     final keys = path.split('.');
     AprogWrapper current = this;
 
     for (final key in keys) {
-      current = current.key(key);
+      final segment = current._value is List ? int.tryParse(key) : key;
+      current = current.key(segment);
     }
 
     return current.isNull ? AprogWrapper(def) : current;
@@ -45,7 +46,7 @@ class AprogWrapper {
     return _path(path, def)._value;
   }
 
-  /// ---------- CHECK ----------
+  /// ---------- Перевірки ----------
 
   bool has(dynamic key) {
     if (_value == null) return false;
@@ -56,7 +57,7 @@ class AprogWrapper {
 
   bool get isNull => _value == null;
 
-  /// ---------- MUTATE (IMMUTABLE) ----------
+  /// ---------- Вибір полів ----------
 
   AprogWrapper only(List<dynamic> keys) {
     if (_value is! Map) return const AprogWrapper({});
@@ -71,7 +72,7 @@ class AprogWrapper {
     return AprogWrapper(result);
   }
 
-  /// ---------- CAST ----------
+  /// ---------- Перетворення ----------
 
   dynamic get val => _value;
 
