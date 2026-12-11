@@ -1,6 +1,4 @@
-/// Support for doing something awesome.
-///
-/// More dartdocs go here.
+/// Утиліти Flutter для діагностики, форматування й локальних налаштувань.
 library;
 
 export 'src/color.dart';

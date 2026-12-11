@@ -4,8 +4,7 @@ import 'color.dart';
 import 'package:flutter/foundation.dart';
 
 /// Перевірка на формат JSON
-String prettyJson(dynamic data)
-{
+String prettyJson(dynamic data) {
   try {
     dynamic decoded = data;
 
@@ -22,19 +21,23 @@ String prettyJson(dynamic data)
 }
 
 /// Друк частинами
-void printInChunks(String text, {int chunkSize = 800})
-{
+void printInChunks(String text, {int chunkSize = 800}) {
+  if (chunkSize <= 0) {
+    throw ArgumentError.value(
+      chunkSize,
+      'chunkSize',
+      'Розмір має бути додатним.',
+    );
+  }
+
   for (var i = 0; i < text.length; i += chunkSize) {
-    final end = (i + chunkSize < text.length)
-      ? i + chunkSize
-      : text.length;
+    final end = (i + chunkSize < text.length) ? i + chunkSize : text.length;
     print(text.substring(i, end));
   }
 }
 
 /// Друк даних у консоль
-void dump(dynamic data, [int depth = 1, bool path = false])
-{
+void dump(dynamic data, [int depth = 1, bool path = false]) {
   String two(int n) => n.toString().padLeft(2, '0');
 
   final now = DateTime.now();
@@ -42,7 +45,7 @@ void dump(dynamic data, [int depth = 1, bool path = false])
     color(
       brightPurple,
       '${now.year}-${two(now.month)}-${two(now.day)} '
-          '${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
+      '${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
     ),
   );
 
@@ -69,8 +72,7 @@ void dump(dynamic data, [int depth = 1, bool path = false])
 }
 
 /// Друк даних у консоль, та зупинка виконання коду
-void dd(dynamic data, {int code = 1, int depth = 1, bool path = false})
-{
+void dd(dynamic data, {int code = 1, int depth = 1, bool path = false}) {
   String two(int n) => n.toString().padLeft(2, '0');
 
   final now = DateTime.now();
@@ -78,7 +80,7 @@ void dd(dynamic data, {int code = 1, int depth = 1, bool path = false})
     color(
       brightPurple,
       '${now.year}-${two(now.month)}-${two(now.day)} '
-          '${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
+      '${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
     ),
   );
 
@@ -105,7 +107,6 @@ void dd(dynamic data, {int code = 1, int depth = 1, bool path = false})
   exit(code);
 }
 
-void terminal(dynamic data)
-{
+void terminal(dynamic data) {
   debugPrint(const JsonEncoder.withIndent('  ').convert(data));
 }

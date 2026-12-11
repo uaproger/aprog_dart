@@ -1,8 +1,7 @@
 import 'package:aprog/src/classes/aprog_wrapper.dart';
 
 /// Перевірка на порожні дані
-bool isEmpty(dynamic value)
-{
+bool isEmpty(dynamic value) {
   if (value == null) return true;
 
   if (value is bool) return value == false;
@@ -21,8 +20,7 @@ bool isEmpty(dynamic value)
 }
 
 /// Перевірка на `null`
-bool isNull(dynamic value)
-{
+bool isNull(dynamic value) {
   return value == null;
 }
 
@@ -40,15 +38,13 @@ String date(String format, [DateTime? dateTime]) {
     'H': date.hour.toString().padLeft(2, '0'),
     'i': date.minute.toString().padLeft(2, '0'),
     's': date.second.toString().padLeft(2, '0'),
-    'y': date.year.toString().substring(2),
+    'y': (date.year.abs() % 100).toString().padLeft(2, '0'),
     'j': date.day.toString(),
     'n': date.month.toString(),
   };
 
-  String result = format;
-  formatMap.forEach((key, value) {
-    result = result.replaceAll(key, value);
-  });
-
-  return result;
+  return format.replaceAllMapped(
+    RegExp(r'\\(.)|[YmdHisyjn]'),
+    (match) => match[1] ?? formatMap[match[0]]!,
+  );
 }

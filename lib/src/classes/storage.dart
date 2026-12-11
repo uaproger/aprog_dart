@@ -1,13 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:aprog/aprog.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
-class Storage
-{
-  /// --- Отримати елемент зі сховища ---
-  static Future<T?> get<T>(String key, [T? defaulting]) async
-  {
+/// Зберігає некритичні, сумісні з JSON налаштування.
+class Storage {
+  /// Повертає резервне значення за відсутності запису, помилки читання або типу.
+  static Future<T?> get<T>(String key, [T? defaulting]) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(key);
@@ -17,39 +15,31 @@ class Storage
       }
 
       return jsonDecode(raw) as T;
-    } catch (e) {
-      // ignore: avoid_print
-      final Map<String, dynamic> error = {
-        'error': e,
-        'message': 'storage.get: invalid JSON for key "$key"',
-      };
-      if (Platform.isIOS) {
-        terminal(error);
-      } else {
-        dump(error);
-      }
+    } catch (_) {
       return defaulting;
     }
   }
 
-  /// --- Додати елемент у сховище ---
-  static Future<void> set(String key, dynamic data) async
-  {
+  /// Кодує значення як JSON. Повертає помилку, якщо запис відхилено.
+  static Future<void> set(String key, dynamic data) async {
+    final encoded = jsonEncode(data);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, jsonEncode(data));
+    if (!await prefs.setString(key, encoded)) {
+      throw StateError('Сховище не підтвердило збереження значення.');
+    }
   }
 
-  /// --- Перевірка на існування елемента ---
-  static Future<bool> check(String key) async
-  {
+  /// Перевіряє наявність ключа.
+  static Future<bool> check(String key) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.containsKey(key);
   }
 
-  /// --- Видалити елемент зі сховища ---
-  static Future<void> delete(String key) async
-  {
+  /// Видаляє ключ. Повертає помилку, якщо видалення відхилено.
+  static Future<void> delete(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(key);
+    if (!await prefs.remove(key)) {
+      throw StateError('Сховище не підтвердило видалення значення.');
+    }
   }
 }
